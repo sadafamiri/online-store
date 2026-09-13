@@ -16,11 +16,12 @@ const categories = [
   "Clothing",
   "Shoes",
   "Accessories",
-];
+] as const;
 
+type Category = (typeof categories)[number];
 export default function ProductsClient() {
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
+  const [category, setCategory] = useState<Category>("All");
   const [sort, setSort] = useState<SortOption>("default");
 
   const filteredProducts = useMemo(() => {
@@ -37,46 +38,41 @@ export default function ProductsClient() {
 
     if (sort === "price-low") {
       result.sort((a, b) => a.price - b.price);
-    }
-
-    if (sort === "price-high") {
+    } else if (sort === "price-high") {
       result.sort((a, b) => b.price - a.price);
-    }
-
-    if (sort === "rating-high") {
+    } else if (sort === "rating-high") {
       result.sort((a, b) => b.rating - a.rating);
     }
 
     return result;
   }, [search, category, sort]);
-
   return (
     <div>
       {/* Search and Filters */}
-      <div className="mb-8 space-y-4">
-        {/* Search */}
-        <div>
-          <label
-            htmlFor="product-search"
-            className="mb-2 block text-sm font-medium text-gray-700"
-          >
-            Search
-          </label>
 
-          <input
-            id="product-search"
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search products..."
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none transition focus:border-black"
-          />
-        </div>
+      <div className="mb-8 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:items-end">
+          {/* Search */}
+          <div className="md:col-span-1">
+            <label
+              htmlFor="product-search"
+              className="mb-2 block text-sm font-medium text-gray-700"
+            >
+              Search
+            </label>
 
-        {/* Category + Sort */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <input
+              id="product-search"
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search products..."
+              className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 outline-none transition focus:border-black focus:ring-1 focus:ring-black"
+            />
+          </div>
+
           {/* Category */}
-          <div className="w-full sm:w-auto">
+          <div>
             <label
               htmlFor="category"
               className="mb-2 block text-sm font-medium text-gray-700"
@@ -87,8 +83,10 @@ export default function ProductsClient() {
             <select
               id="category"
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-black sm:min-w-48"
+              onChange={(e) =>
+                setCategory(e.target.value as Category)
+              }
+              className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 outline-none transition focus:border-black focus:ring-1 focus:ring-black"
             >
               {categories.map((item) => (
                 <option key={item} value={item}>
@@ -99,7 +97,7 @@ export default function ProductsClient() {
           </div>
 
           {/* Sort */}
-          <div className="w-full sm:w-auto">
+          <div>
             <label
               htmlFor="sort"
               className="mb-2 block text-sm font-medium text-gray-700"
@@ -110,8 +108,10 @@ export default function ProductsClient() {
             <select
               id="sort"
               value={sort}
-              onChange={(e) => setSort(e.target.value as SortOption)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-black sm:min-w-52"
+              onChange={(e) =>
+                setSort(e.target.value as SortOption)
+              }
+              className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 outline-none transition focus:border-black focus:ring-1 focus:ring-black"
             >
               <option value="default">Default</option>
               <option value="price-low">Price: Low to High</option>
@@ -119,8 +119,10 @@ export default function ProductsClient() {
               <option value="rating-high">Rating: High to Low</option>
             </select>
           </div>
+
         </div>
       </div>
+
 
       {/* Results Count */}
       <div className="mb-5">
